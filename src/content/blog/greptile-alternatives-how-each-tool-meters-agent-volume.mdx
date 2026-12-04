@@ -29,7 +29,7 @@ Two properties matter more than feature lists: whether the meter moves when revi
 | GitHub Copilot code review | AI credits; the docs estimate about $0.25 Lite, $1.50 Balanced and $10 Max per review | Spend scales with review depth, and reviews run on GitHub Actions runners | Cloud only |
 | Qodo | Credits at $0.015, pooled across the team; larger PRs draw more | Spend scales with PR size and count; credits expire at the end of each monthly cycle | Cloud; Enterprise single-tenant SaaS or on-prem |
 | Graphite | Per seat; unlimited AI reviews from the Team plan upward | Reviews stay flat; cost scales with headcount instead | Cloud; GitHub Enterprise Server on Enterprise |
-| Cursor Bugbot | Per seat, with a documented cap on reviews of bot-authored PRs, per team | That cap is what agent volume reaches first | Cloud; GitLab, Bitbucket, Azure DevOps and Origin |
+| Cursor Bugbot | [Usage-based per review](https://docs.grok.com/build/agents-window/bugbot.md), with a documented cap on reviews of bot-authored PRs, per team | That cap is what agent volume reaches first | Cloud; GitLab, Bitbucket, Azure DevOps and Origin |
 | Kodus | $10 per active developer plus tokens on your own key; reviews unlimited on every plan | Cost follows tokens you buy directly, not review count | Free Community self-hosted or cloud; Enterprise self-hosted |
 
 The split is not subtle. Credit-metered tools make a review a variable cost, which is the honest model if review volume is the thing that is growing. Seat-metered tools make the marginal review free and put the cost in headcount, which only works if headcount grows with volume. Unlimited-BYOK tools move the cost to model tokens, where you set the model and see the bill from your provider rather than from the reviewer.

@@ -1,18 +1,18 @@
 ---
 title: "How Meta cut pull request review time with AI"
-description: "Meta's RADAR study cut median PR time to close by over 330% and review wall time by 35% by auto-landing low-risk diffs. What the method needs to work."
+description: "Meta's RADAR study cut median PR time to close more than 3x and review wall time by 35% by auto-landing low-risk diffs. What the method needs to work."
 pubDate: 2026-11-13
 category: "guide"
 tags: ["aicodereview", "codereview", "pullrequests", "reviewmetrics"]
 faq:
   - q: "What does the 330% reduction in time to close mean?"
-    a: "It is a ratio stated as a percentage, not a share of the original. Meta reports median time to close for RADAR-handled diffs as over 330% lower than for human-reviewed diffs, which describes a large drop in queue wait. The same paper reports median diff review wall time down 35%, a much smaller move."
+    a: "It is a ratio stated as a percentage, not a share of the original. Meta reports median time to close, the end-to-end time from diff publish to diff close, as reduced by over 330% against human-reviewed diffs, which reads safely as more than 3x shorter. The paper credits it to diffs spending less time waiting in review queues. The same paper reports median diff review wall time down 35%, a much smaller move."
   - q: "Is RADAR a product I can buy?"
     a: "No. It is an internal system Meta describes in a paper, built on Meta's own monorepo, landing workflow, Diff Risk Score and validation infrastructure. The published details are a design to adapt rather than software to install."
   - q: "Did auto-landing raise Meta's incident rate?"
     a: "The paper reports the opposite for the period measured: a revert rate one third that of non-RADAR diffs and a production incident rate one fiftieth. The authors label these operational indicators rather than causal results, and note that regressions can be fixed without an incident and that incident attribution is imperfect when changes land close together."
   - q: "Does a faster AI reviewer reduce review time?"
-    a: "It reduces part of it. Reading time is what a reviewer changes, and Meta's own numbers separate that from queue wait. If changes sit unread overnight, the largest term is time waiting for attention, which a faster reviewer does not address."
+    a: "It reduces part of it. Reading time is what a reviewer changes, and Meta's own numbers separate review wall time from end-to-end time to close. If changes sit unread overnight, the largest term is time waiting for attention, which a faster reviewer does not address."
 ---
 
 Most answers to how a team can reduce pull request review time with AI describe a faster reviewer. The largest measured result that exists points at something else. Meta cut the time by taking whole categories of changes out of the human queue and landing them automatically.
@@ -25,13 +25,13 @@ At Meta, significant lines of code per human-landed diff grew 105.9% year over y
 
 Most teams will recognize the shape of that: more changes arriving than reviewer hours can cover.
 
-RADAR reviewed more than 535,000 diffs and landed more than 331,000 of them, peaking at 25,000 diffs a day. Median time to close fell by over 330% against human-reviewed diffs, and median diff review wall time fell 35%. The revert rate on RADAR-reviewed diffs is one third that of non-RADAR diffs, and the production incident rate is one fiftieth.
+RADAR reviewed more than 535,000 diffs and landed more than 331,000 of them, peaking at 25,000 diffs a day. Median time to close was more than 3x shorter than for human-reviewed diffs (the paper writes this as a reduction of over 330%), and median diff review wall time fell 35%. The revert rate on RADAR-reviewed diffs is one third that of non-RADAR diffs, and the production incident rate is one fiftieth.
 
 The comparison is a difference-in-differences style estimate rather than a randomised trial, and the paper says so. Diffs were not randomly assigned to RADAR, rollout expanded gradually, and eligibility policy changed over time. The authors list the parallel-trend assumption and the missing model specification as internal validity threats.
 
 ## The 330% is a ratio, so read it as one
 
-A reduction above 100% is a ratio stated as a percentage, and the paper reports it that way. What matters more is the gap between the two metrics it reports. Median time to close includes queue wait, and that is the one that moved by over 330%. Median review wall time is time spent in review, and that moved 35%.
+A reduction above 100% is a ratio stated as a percentage, and the paper does not define it, so the safe reading is that median time to close was more than 3x shorter. What matters more is the gap between the two metrics it reports. Median time to close runs from diff publish to diff close, including automated review and auto-landing, and that is the one that moved by over 330%. Median review wall time is time spent waiting for and undergoing review, and that moved 35%.
 
 If changes sit unread overnight, the first number describes your bottleneck, and an auto-landing policy is what moves it. Time to close and [time to first review](https://agentwrotethis.dev/blog/reduce-pr-review-time-with-ai-the-wait-is-mostly-in-pickup/) are different measurements, and a tool that speeds up the reading does not touch the waiting.
 
@@ -65,7 +65,7 @@ Three of them document an approving review that can count toward a merge require
 | CodeRabbit | Approving review once its feedback is resolved and the latest commit is reviewed; it does not merge | Risk limits, path overrides and team overrides that disable approval | GitHub, GitLab, Azure DevOps, Bitbucket | Reviews counted per developer per hour; Essentials plan and above | [Automatic Approvals](https://docs.coderabbit.ai/pr-reviews/automatic-approvals) |
 | Kodus | Approving review that can satisfy your merge policy; it never merges | Risk assessment that holds anything not rated low, plus up to 100 sensitive-path globs and label or author filters | Full conditions on GitHub and GitLab; partial on Bitbucket, Azure Repos and Forgejo | $10 per active developer per month, reviews unlimited, tokens on your own key | [Auto-approve](https://docs.kodus.io/en/how_to_use/code_review/configs/auto_approve) and [pricing](https://docs.kodus.io/en/how_to_use/pricing) |
 
-The table shows the gap plainly. Every one of these products stops at the approval, and the merge still needs a person or a repository rule. They shorten the reading and can clear the approval requirement, but none of them removes the diff from the queue the way RADAR does. If your bottleneck is waiting rather than reading, an approval bot changes less than the RADAR numbers suggest, because the 330% came from landing the change, not from reviewing it faster.
+The table shows the gap plainly. Every one of these products stops at the approval, and the merge still needs a person or a repository rule. They shorten the reading and can clear the approval requirement, but none of them removes the diff from the queue the way RADAR does. If your bottleneck is waiting rather than reading, an approval bot changes less than the RADAR numbers suggest, because the 330% covers the whole path from publish to close, auto-landing included, and the paper credits it to less time waiting in review queues.
 
 Whether an approval like that clears your branch protection is a repository setting rather than a product feature, and [which approvals satisfy a merge requirement](https://agentwrotethis.dev/blog/which-ai-reviewer-approvals-satisfy-your-merge-requirement/) is a decision you make on GitHub or GitLab before any of this changes your latency.
 

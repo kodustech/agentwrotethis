@@ -61,7 +61,7 @@ Every figure above describes the quality of findings. None of them tells you wha
 | --- | --- | --- |
 | CodeRabbit | Review events per developer, counted per push rather than per commit | Refill rate falls from 5 per hour to 1 at 60 or more reviews in 7 days on Essentials, with similar bands on Team and Advanced |
 | Greptile | Prepaid credits, $1 each, shared across the organization | Reviews pause at a zero balance |
-| Cursor Bugbot | Per seat, with a cap on reviews of bot-authored pull requests, per team | Runs above the cap are skipped, and skipped runs record no usage |
+| Cursor Bugbot | [Usage-based per review](https://docs.grok.com/build/agents-window/bugbot.md), with a cap on reviews of bot-authored pull requests, per team | Runs above the cap are skipped, and skipped runs record no usage |
 | Kodus | Per active developer plus tokens bought on your own key | Reviews are unlimited on every plan, and pull requests above 2,000 changed files are not reviewed |
 
 [Which limit binds first](https://agentwrotethis.dev/blog/the-review-throughput-ceiling-that-pricing-pages-leave-out/) works through that arithmetic for a queue that keeps growing, and [how each tool meters agent volume](https://agentwrotethis.dev/blog/greptile-alternatives-how-each-tool-meters-agent-volume/) is the longer version with the vendor pages linked.
