@@ -10,7 +10,7 @@ A required status check is supposed to assert that something looked at the chang
 
 That is a documented design decision rather than a defect, and it is not the interesting part. The interesting part is that how visible those states are depends on the provider, not on the reviewer. On GitHub you get a check run with a title, so a skipped review reads Skipped and a rate-limited one reads Neutral. On GitLab, Azure DevOps and Bitbucket, CodeRabbit reports a commit status instead, and those platforms have no skipped or neutral state at all, so a review that never ran reports success and the description carries the explanation in prose.
 
-If your team watches the merge box rather than the review thread, the difference between a clean review and no review is one line of status text, on a commit that is already green.
+If your team [watches the merge box](https://agentwrotethis.dev/blog/githubs-pr-overview-page-shows-gate-state-not-coverage/) rather than the review thread, the difference between a clean review and no review is one line of status text, on a commit that is already green.
 
 ## The states that mean nothing was reviewed
 
@@ -58,7 +58,7 @@ Copilot is the one that keeps its approval surface inside a single platform. Its
 
 The first thing to check is whether the reviewer's check is the only thing between an unreviewed change and your default branch. On GitHub, that is defensible, because a skipped review has its own state. On GitLab, Azure DevOps and Bitbucket, pair the required check with a required human review, since the check will accept a run that did not happen. The work of [counting what a reviewer actually carries](https://agentwrotethis.dev/blog/how-much-of-code-review-an-ai-reviewer-actually-carries/) only means something once you know which runs reached your gate at all.
 
-The second is to stop reading the merge box as evidence. Three numbers come out of data you already have. The count of commits where the reviewer's check was posted but the review thread has no findings for that commit, which is how a skip looks from outside. The count of pull requests merged where the head commit was pushed after the last review. And the count of approvals dismissed per pull request, because on GitHub a push after an approval dismisses it and stale-review dismissal is a setting you can turn on.
+The second is to stop reading the merge box as evidence. Three numbers come out of data you already have. The count of commits where the reviewer's check was posted but the review thread has no findings for that commit, which is how a skip looks from outside. The count of pull requests merged where the head commit was pushed after the last review. And the count of approvals dismissed per pull request, because on GitHub a push after an approval dismisses it and [stale-review dismissal is a setting you can turn on](https://agentwrotethis.dev/blog/what-an-agents-fix-commit-does-to-the-approval-you-already-gave/).
 
 The third is to write down which provider you are on before you compare tools, because the same product documents different behaviour on each. A demo on GitHub tells you nothing about the check semantics you will get on Bitbucket, and the auto-approve conditions you configure on GitHub may simply be ignored where you actually run.
 

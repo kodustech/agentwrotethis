@@ -34,7 +34,7 @@ An AI reviewer needs a secret. Either the model provider key or an API token for
 
 Anthropic documents the same pattern for its own action and recommends a two-checkout arrangement. The base ref goes at the workspace root, since the action expects a git repository there. The head ref goes into a subdirectory that gets passed to Claude through `--add-dir`, so the model can read the proposed changes without them occupying the paths your trusted configuration resolves against.
 
-If you want the review to post inline comments, the job needs `pull-requests: write`. If you want it to push fix commits or resolve threads, it needs more, and each additional scope is something a prompt injection in the diff can use. Writing the permissions block is writing the review policy. A reviewer that cannot push produces a bad comment when it is wrong. A reviewer that can push produces a bad commit.
+If you want the review to post inline comments, the job needs `pull-requests: write`. If you want it to [push fix commits or resolve threads](https://agentwrotethis.dev/blog/where-ai-review-saves-time-the-write-back-not-the-analysis/), it needs more, and each additional scope is something a prompt injection in the diff can use. Writing the permissions block is writing the review policy. A reviewer that cannot push produces a bad comment when it is wrong. A reviewer that can push produces a bad commit.
 
 ## Which files the reviewer reads, and where they came from
 
