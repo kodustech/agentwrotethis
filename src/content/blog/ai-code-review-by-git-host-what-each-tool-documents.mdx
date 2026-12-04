@@ -6,7 +6,7 @@ category: "comparison"
 tags: ["aicodereview", "github", "gitlab", "bitbucket"]
 faq:
   - q: "Can I use GitHub Copilot code review on GitLab or Bitbucket?"
-    a: "No. GitHub's own availability list names GitHub.com, GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps in public preview. GitLab and Bitbucket are not on it."
+    a: "No. GitHub's own availability list names GitHub.com, GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps, where it has been generally available since 17 November 2026. GitLab and Bitbucket are not on it."
   - q: "Does an AI reviewer's check block a merge on every host?"
     a: "It can be required on GitHub, GitLab, Azure DevOps and Bitbucket, but the semantics differ. On GitHub a skipped or rate-limited review has its own state. On the other three hosts the commit status reports success for those reviews, so a required check alone cannot distinguish a completed review from one that never ran."
   - q: "Why does the same AI review tool offer fewer actions on Bitbucket?"
@@ -24,12 +24,12 @@ Five tools, five different host lists. Nothing about review quality matters unti
 | Tool | Hosts documented | Where the same tool behaves differently | Self-host path |
 | --- | --- | --- | --- |
 | CodeRabbit | GitHub.com, GitHub Enterprise Server, GitLab.com, GitLab self-managed, Bitbucket Cloud, Bitbucket Data Center, Azure DevOps, private-network hosts via a reverse tunnel | Azure DevOps artifacts are read-only; GitLab has no direct merge and drafts expire in 24 hours; Bitbucket refuses committable suggestions | Self-hosted CodeRabbit is an Enterprise option for customers with 500 or more seats |
-| GitHub Copilot code review | GitHub.com, GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs, Azure DevOps in public preview | No GitLab and no Bitbucket path; agentic capabilities run on GitHub Actions runners | Not applicable |
+| GitHub Copilot code review | GitHub.com, GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs, Azure DevOps (generally available since 17 November 2026) | No GitLab and no Bitbucket path; agentic capabilities run on GitHub Actions runners | Not applicable |
 | Greptile | GitHub Cloud, GitLab.com, Bitbucket Cloud, Cursor Origin in beta, all on every plan | GitHub Enterprise Server, GitLab self-managed, Bitbucket Data Center and Gitea are Enterprise-gated; Perforce is on-premises only | Greptile Enterprise by contact sales; hosting the code provider and hosting Greptile are separate choices |
 | Qodo | GitHub, GitLab, Bitbucket, Azure DevOps, Gerrit | Bitbucket Cloud and Azure DevOps Cloud have no on-premises option; air-gapped is available for GitLab self-managed, Bitbucket Data Center, Gerrit and GitHub Enterprise | Multi-tenant, single-tenant, on-premises and air-gapped, per host |
 | Kodus | GitHub, GitLab, Bitbucket, Azure Repos, Forgejo | Bitbucket, Azure Repos and Forgejo connect by token only; request-changes is unavailable when GitLab is the only connected host | Self-hosted Community, cloud Teams, or Enterprise self-hosted or cloud |
 
-Two things stand out from that table. Azure DevOps is where the smaller vendors are strongest and one large one is weakest: Qodo, Kodus and CodeRabbit all document Azure DevOps support, while Copilot code review is in public preview there. And Forgejo support, which only Kodus documents in this set, is community-maintained rather than vendor-maintained, which is a different kind of commitment.
+Two things stand out from that table. Azure DevOps is where the smaller vendors are strongest and one large one arrived last: Qodo, Kodus and CodeRabbit all document Azure DevOps support, while Copilot code review became [generally available there on 17 November 2026](https://github.blog/changelog/2026-11-17-copilot-code-review-adaptive-effort-secret-detection-and-more/). And Forgejo support, which only Kodus documents in this set, is community-maintained rather than vendor-maintained, which is a different kind of commitment.
 
 ## The same tool degrades on the same provider
 
@@ -68,12 +68,12 @@ The check takes an hour and it runs in this order.
 
 List your Git hosts, including any self-managed instance and the version you run. For each tool still on the list, open its provider-support or platform page and read the per-provider notes rather than the availability table, because the availability table is where the gaps are hidden. Write down three things for each: which write-back actions exist on your host, whether a skipped or rate-limited review reports success to your branch protection, and whether the self-managed path is a separate contract with a seat minimum.
 
-The one thing you cannot answer from documentation is whether a preview path is production-ready for you. GitHub lists Copilot code review on Azure DevOps as public preview and documents that agentic capabilities run on GitHub Actions runners, with a fallback to a more limited review when Actions is unavailable. Whether Copilot approvals count toward merge requirements on that Azure DevOps preview is unknown from the current pages, and worth asking GitHub directly before you build a gate on it.
+The one thing you cannot answer from documentation is whether a newly released path is production-ready for you. GitHub moved Copilot code review on Azure DevOps from public preview to general availability on 17 November 2026, and documents that agentic capabilities run on GitHub Actions runners, with a fallback to a more limited review when Actions is unavailable. On Azure Repos, [Microsoft documents Copilot reviews as comment-only](https://learn.microsoft.com/en-us/azure/devops/repos/git/copilot-code-reviews): they never approve or block, so they cannot carry a merge gate there.
 
 ## FAQ
 
 **Can I use GitHub Copilot code review on GitLab or Bitbucket?**
-No. GitHub's own availability list names GitHub.com, GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps in public preview. GitLab and Bitbucket are not on it.
+No. GitHub's own availability list names GitHub.com, GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps, where it has been generally available since 17 November 2026. GitLab and Bitbucket are not on it.
 
 **Does an AI reviewer's check block a merge on every host?**
 It can be required on GitHub, GitLab, Azure DevOps and Bitbucket, but the semantics differ. On GitHub a skipped or rate-limited review has its own state. On the other three hosts the commit status reports success for those reviews, so a required check alone cannot distinguish a completed review from one that never ran.

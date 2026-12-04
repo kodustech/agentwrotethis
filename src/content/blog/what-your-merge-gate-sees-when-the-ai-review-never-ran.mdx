@@ -36,13 +36,13 @@ Read the third column against the fourth. Only on GitHub does the platform give 
 
 GitLab teams already carry a second constraint here. The [tier decides more than the price](https://agentwrotethis.dev/blog/ai-code-review-on-gitlab-what-the-tier-decides/) on that platform, and CodeRabbit's request-changes workflow is not available on GitLab at all, which removes the approval-based surface and leaves you with the commit status and its no-skipped-state behaviour. If you are on GitHub, the [platform decides the trigger, the checkout and the permissions](https://agentwrotethis.dev/blog/ai-code-review-on-github-what-the-platform-decides-for-you/) before any of this matters, and it is also the one provider where the check has a state you can distinguish.
 
-## The reviewer that has no check to require
+## The reviewer with no check on three providers
 
-Kodus takes the opposite approach, and the trade-off runs both ways. Its [review flow documentation](https://docs.kodus.io/en/how_to_use/code_review/flow.md) reports status as emoji reactions rather than a commit status: a rocket while processing, a party emoji on completion, eyes for skipped, a thumbs-down for an unlicensed author, and a confused face for an error. Native reactions work on GitHub, GitLab and Forgejo. Azure DevOps and Bitbucket have no reaction API, so Kody falls back to posting the status emoji as a comment instead, and the progress pair does not appear there at all.
+Kodus takes the opposite approach, and the trade-off runs both ways. Its [review flow documentation](https://docs.kodus.io/en/how_to_use/code_review/flow.md) reports progress as emoji reactions: a rocket while processing, a party emoji on completion, eyes for skipped, a thumbs-down for an unlicensed author, and a confused face for an error. Native reactions work on GitHub, GitLab and Forgejo. Azure DevOps and Bitbucket have no reaction API, so Kody falls back to posting the status emoji as a comment instead, and the progress pair does not appear there at all.
 
-The consequence is that Kodus cannot be a required status check on any provider. There is nothing for a branch rule to require. That is a genuine gap if you wanted the reviewer wired into your merge gate, and it is worth stating plainly rather than dressing up.
+Kodus posts a status check only on the GitHub App and Forgejo, where the Kody Code Review check passes with open suggestions and fails only when the review itself could not run. On GitLab, Azure DevOps and Bitbucket there is no Kodus check for a branch rule to require. That is a gap if you wanted the reviewer wired into your merge gate on those providers, and it is worth stating plainly rather than dressing up.
 
-The other side of it is that Kodus cannot produce a false green either. There is no check that a skipped run can pass, because there is no check. The review state itself is the enforcement surface: approve or request changes, when those are enabled, and its [review policy](https://docs.kodus.io/en/how_to_use/code_review/policy.md) starts with suggestions posted as non-blocking and recommends enabling blocking only after your team has agreed the thresholds and has strong CI in place. You cannot accidentally end up with a green gate over an unreviewed change, because you never had the green gate.
+The other side of it is that on those providers Kodus cannot produce a false green either. There is no check that a skipped run can pass, because there is no check. The review state itself is the enforcement surface: approve or request changes, when those are enabled, and its [review policy](https://docs.kodus.io/en/how_to_use/code_review/policy.md) starts with suggestions posted as non-blocking and recommends enabling blocking only after your team has agreed the thresholds and has strong CI in place. You cannot accidentally end up with a green gate over an unreviewed change, because you never had the green gate.
 
 ## Approval is a narrower surface than review
 
@@ -52,7 +52,7 @@ Kodus hides the request-changes toggle entirely when GitLab is your only connect
 
 CodeRabbit's slop detection has the same shape of asymmetry. It runs on all four platforms, but the author exemptions differ by provider, Bitbucket cannot do label-based rechecks, and Azure DevOps requires the Essentials plan even for public projects. Whether the feature is available and whether it behaves the same way are two separate questions.
 
-Copilot is the one that keeps its approval surface inside a single platform. Its [code review documentation](https://docs.github.com/en/copilot/concepts/code-review/code-review) covers GitHub.com, the CLI, Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps in public preview, and the approval controls live in repository settings on GitHub. Where those controls do not exist, the review still posts and the approval cannot be granted, which is a different failure from a check that passes.
+Copilot is the one that keeps its approval surface inside a single platform. Its [code review documentation](https://docs.github.com/en/copilot/concepts/code-review/code-review) covers GitHub.com, the CLI, Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps, where it has been [generally available since 17 November 2026](https://github.blog/changelog/2026-11-17-copilot-code-review-adaptive-effort-secret-detection-and-more/), and the approval controls live in repository settings on GitHub. Where those controls do not exist, the review still posts and the approval cannot be granted, which is a different failure from a check that passes.
 
 ## What to change in your own settings
 
@@ -70,7 +70,7 @@ Provider support is the easy question to answer, and it is the wrong one to lead
 No. Skipped and Rate limited both count as passing for a required check, and on GitLab, Azure DevOps and Bitbucket there is no skipped state, so the commit status reports success and the description says what happened. Only GitHub gives the skipped case its own visible state.
 
 **Can Kodus be a required status check?**
-No. Kodus reports review status as emoji reactions on GitHub, GitLab and Forgejo, and as a comment on Azure DevOps and Bitbucket, so there is no commit status or check run for a branch rule to require. Its enforcement surface is the review state, approve or request changes, where the platform supports it.
+On the GitHub App and Forgejo, yes: the Kody Code Review check passes with open suggestions and fails only when the review itself could not run, so requiring it guarantees a review happened. On GitLab, Azure DevOps and Bitbucket there is no Kodus check for a branch rule to require, and the enforcement surface is the review state, approve or request changes, where the platform supports it.
 
 **Which platforms support Kodus request-changes?**
 GitHub, Bitbucket, Azure Repos and Forgejo. The toggle is hidden when GitLab is your only connected platform.

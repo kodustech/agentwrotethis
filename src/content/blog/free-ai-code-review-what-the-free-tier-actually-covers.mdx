@@ -6,7 +6,7 @@ category: "comparison"
 tags: ["aicodereview", "codereview", "pullrequests", "pricing"]
 faq:
   - q: "Is there a genuinely free AI code review tool?"
-    a: "Yes, with a meter attached. CodeRabbit's Free plan summarizes pull requests and reserves actual reviews for the VS Code extension and CLI, at one PR review per developer per hour. Greptile's Starter plan is free for one active developer with 50 credits per month. Kodus Community is free with unlimited PRs on your own API key. All three keep commenting, and the limits show up in how much they read per change or how often they run."
+    a: "Yes, with a meter attached. CodeRabbit's Free plan summarizes pull requests and reserves actual reviews for the VS Code extension and CLI, at one PR summary per developer per hour. Greptile's Starter plan is free for one active developer with 50 credits per month. Kodus Community is free with unlimited PRs on your own API key. All three keep commenting, and the limits show up in how much they read per change or how often they run."
   - q: "Does GitHub Copilot code review have a free tier?"
     a: "Copilot Free does not include automatic code review configuration, which GitHub's configuration page limits to Copilot Pro, Pro+, Max, Business and Enterprise. Copilot code review can run for organization members without a Copilot license, but only on Copilot Business or Copilot Enterprise, only when an administrator enables two policies, and the AI credits are billed to the organization."
   - q: "What should I check before calling a review tier free?"
@@ -15,7 +15,7 @@ faq:
 
 Free AI code review is four different arrangements sharing one word, and only one of them puts a reviewer on your pull requests without a clock on it. The others are a metered tier, an open-source grant, or a trial that ends. Which one you have decides whether you are evaluating a reviewer or running one, and the difference usually shows up in the metering unit rather than on the feature list.
 
-That matters more than it used to. When generation was slow, a free tier was a reasonable way to run review on a small team. Now that agents open pull requests faster than people can read them, the free tier is where teams first find out whether an AI reviewer's findings are worth reading at all, and a tier capped at one review per developer per hour answers that question differently than a tier capped at fifty files per change.
+That matters more than it used to. When generation was slow, a free tier was a reasonable way to run review on a small team. Now that agents open pull requests faster than people can read them, the free tier is where teams first find out whether an AI reviewer's findings are worth reading at all, and a tier capped at one PR summary per developer per hour answers that question differently than a tier capped at fifty files per change.
 
 ## What each vendor calls free
 
@@ -31,7 +31,7 @@ Then [the open-source grants](https://agentwrotethis.dev/blog/open-source-ai-cod
 
 ## The metering unit decides whether free is a review or a demo
 
-The rate table is where a free tier stops looking like a review and starts looking like a sample. CodeRabbit's Free plan allows one PR review per developer per hour, three IDE and three CLI reviews per hour, and 150 files per review, with chat unavailable. Essentials is five per hour at the same 150-file ceiling. Team is eight per hour at 300 files, and chat goes from unavailable to 50 messages.
+The rate table is where a free tier stops looking like a review and starts looking like a sample. CodeRabbit's Free plan allows one PR summary per developer per hour, three IDE and three CLI reviews per hour, and 150 files per review, with chat unavailable. Essentials is five per hour at the same 150-file ceiling. Team is eight per hour at 300 files, and chat goes from unavailable to 50 messages.
 
 The files-per-review cap matters more than it sounds once you remember what agents submit. A pull request that crosses 20 files and 1,000 lines is routine when generation is fast, and a reviewer capped at 150 files leaves part of that change unexamined. The cap is applied after path filter exclusions, so it limits what the reviewer reads, not what the author pushed.
 
@@ -53,7 +53,7 @@ Kodus takes the other default and documents it. Auto-approve and request-changes
 
 A free tier with BYOK is not free, it is unbilled by the vendor. Kodus Community runs unlimited PRs on your own API key, so the monthly cost is your token spend, and that scales with PR count, diff size, and model choice. The vendor's own calculator puts a 30-developer team on the Teams plan at $345 to $570 per month depending on model, with the $300 license as the fixed part and the model choice moving the rest by roughly a factor of six across the options shown.
 
-Greptile's overage is explicit at $1 per extra credit on Pro. CodeRabbit routes over-limit reviews through a usage-based add-on on Essentials and above. Qodo meters credits and lets overage accrue against a spending cap you set, with credits expiring at the end of each monthly cycle.
+Greptile's overage is explicit at $1 per extra credit, with credits [shared across the organization](https://www.greptile.com/docs/account/billing-seats.md). CodeRabbit routes over-limit reviews through a usage-based add-on on Essentials and above. Qodo meters credits and lets overage accrue against a spending cap you set, with credits expiring at the end of each monthly cycle.
 
 The shape is consistent: free tiers meter tightly, paid tiers meter loosely, and BYOK moves the meter off the vendor's books and onto yours. That is worth knowing before a team treats a free tier as the cheap path and finds the token bill is the real line item, the same way [self-hosting turns out to be a residency decision rather than a cost decision](https://agentwrotethis.dev/blog/what-self-hosting-ai-code-review-actually-costs/).
 
@@ -61,9 +61,9 @@ The shape is consistent: free tiers meter tightly, paid tiers meter loosely, and
 
 | Tool | What the free tier includes | Metering unit | Write-back on free | Paid entry point |
 | --- | --- | --- | --- | --- |
-| CodeRabbit | Free: unlimited repos, PR summarization only, reviews in VS Code and CLI. OSS: Team features, public repos | Free: 1 PR review per dev per hour, 150 files/review, no chat. OSS: 1 to 10 per hour, varies by project popularity | Available on the pull request, subject to the hourly limit | Essentials $24 per developer per month billed annually, $30 month-to-month |
+| CodeRabbit | Free: unlimited repos, PR summarization only, reviews in VS Code and CLI. OSS: Team features, public repos | Free: 1 PR summary per dev per hour, 150 files/review, no chat. OSS: 1 to 10 per hour, varies by project popularity | PR summaries only; code reviews run in VS Code and the CLI | Essentials $24 per developer per month billed annually, $30 month-to-month |
 | GitHub Copilot code review | No free plan for automatic review. Review for unlicensed org members requires Copilot Business or Enterprise plus two admin policies | AI credits, estimated $0.05 to $1 per Lite review and $0.25 to $5 per Balanced review, plus Actions minutes | Approvals off by default, and automatic review configuration is not available on Copilot Free | Copilot Pro $10 per month, or Copilot Business at $19 per granted seat |
-| Greptile | Starter: free, 1 active developer, unlimited repositories. OSS free for OSI-licensed non-commercial projects | 50 credits per month. Base review 1 credit, Plus 3, Apex 10 | Not documented on the pricing page | Pro $30 per seat per month, 50 credits per seat, extra credits $1 each |
+| Greptile | Starter: free, 1 active developer, unlimited repositories. OSS free for OSI-licensed non-commercial projects | 50 credits per month. Base review 1 credit, Plus 3, Apex 10 | Not documented on the pricing page | Prepaid credits at $1 each, shared across the organization, with no seat fees |
 | Qodo | No permanent free tier. 14-day trial with unlimited reviews, no credit card. OSS by application | Credits, pooled across the team, no rate limits on the paid plan | Not documented for the trial | Paid plan after trial, with overage against a spending cap you set |
 | Kodus | Community: free, self-hosted or hosted, unlimited PRs and users, 10 Kody Rules, 3 plugins | Your own provider tokens, no vendor markup | Auto-approve and request-changes available and off by default | Teams $10 per developer per month monthly, $8 billed annually, plus tokens |
 

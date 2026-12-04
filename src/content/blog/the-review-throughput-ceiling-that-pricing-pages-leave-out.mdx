@@ -6,7 +6,7 @@ category: "comparison"
 tags: ["aicodereview", "codereview", "pullrequests", "reviewmetrics"]
 faq:
   - q: "Does an AI code reviewer have a limit on how many reviews it can run?"
-    a: "It depends on the tool. CodeRabbit enforces a per-developer hourly allowance that refills on a rolling window: 1 review per hour on Free, 5 on Essentials, 8 on Team, 10 on Advanced and 12 on Enterprise. Sustained activity lowers the refill rate under its Fair Usage Limits Policy, down to 1 review per hour at a time for a developer who has run 60 or more reviews in the last 7 days on Essentials. Kodus documents unlimited reviews on every plan, with the only hard limit being pull requests over 2,000 changed files."
+    a: "It depends on the tool. CodeRabbit enforces a per-developer hourly allowance that refills on a rolling window: 1 PR summary per hour on Free, 5 reviews on Essentials, 8 on Team, 10 on Advanced and 12 on Enterprise. Sustained activity lowers the refill rate under its Fair Usage Limits Policy, down to 1 review per hour at a time for a developer who has run 60 or more reviews in the last 7 days on Essentials. Kodus documents unlimited reviews on every plan, with the only hard limit being pull requests over 2,000 changed files."
   - q: "What happens when a pull request exceeds a reviewer's file limit?"
     a: "CodeRabbit skips the automatic review and, on GitHub, can offer a usage-priced review for pull requests up to 300 files. Pull requests above 300 files are not supported through that path. Other Git providers show the file-limit message without the usage-priced action. Kodus skips the review when a pull request exceeds the configured file limit. Copilot's documentation does not state a per-review file cap, so the answer there is unknown from the pages it publishes."
   - q: "Why does the reviewer slow down after a team adopts agents?"
@@ -29,7 +29,7 @@ None of that is unusual behavior. It is what a reviewer does when a change is ac
 
 ## Where the refill rate puts the ceiling
 
-The per-hour numbers are not quotas that reset at the top of the hour. CodeRabbit describes them as rolling allowances: additional reviews become available as earlier ones age out of the window. On Essentials that is five reviews per hour, on Team eight, on Advanced ten, on Enterprise twelve, and on Free one.
+The per-hour numbers are not quotas that reset at the top of the hour. CodeRabbit describes them as rolling allowances: additional reviews become available as earlier ones age out of the window. On Essentials that is five reviews per hour, on Team eight, on Advanced ten, on Enterprise twelve, and on Free one PR summary, since the Free plan summarizes pull requests and runs code reviews only in the VS Code extension and CLI.
 
 Then the part that changes the arithmetic for agent-heavy repositories. CodeRabbit's Fair Usage Limits Policy lowers the refill rate based on recent activity. On Essentials, a developer with 0 to 29 reviews in the last 7 days refills at 5 per hour; at 60 or more, the refill rate is 1 review per hour, one at a time. Team drops from 8 to 1 at 70 or more. Advanced drops from 10 to 1 at 80 or more.
 
@@ -39,7 +39,7 @@ So the binding constraint on agent volume is count, not size. A developer seat r
 
 ## The file cap, and why it rarely binds on agent work
 
-Every reviewer that caps files per pass publishes a different number. CodeRabbit's files-per-review column is the maximum number of files it reads in a single review, counted after path filter exclusions, and it runs 3 on Free, 1 on the OSS tier, 150 on Essentials, and 300 on Team, Advanced and Enterprise. When an eligible GitHub pull request exceeds its included file limit but stays at or under 300 files, CodeRabbit skips the automatic review and can offer a usage-priced review instead. Pull requests above 300 files are not supported through that action, and other Git providers show the file-limit message without the interactive option.
+Every reviewer that caps files per pass publishes a different number. CodeRabbit's files-per-review column is the maximum number of files it reads in a single review, counted after path filter exclusions, and it runs 150 on Free, 100 to 300 on the OSS tier, 150 on Essentials, and 300 on Team, Advanced and Enterprise. When an eligible GitHub pull request exceeds its included file limit but stays at or under 300 files, CodeRabbit skips the automatic review and can offer a usage-priced review instead. Pull requests above 300 files are not supported through that action, and other Git providers show the file-limit message without the interactive option.
 
 The usage path has its own published rate. CodeRabbit's [usage-based reviews documentation](https://docs.coderabbit.ai/management/usage-based-addon) prices a credit at $1.00 and covers 4 files per credit, which works out to $0.25 per reviewed file. A 300-file pull request on that path is roughly $75, before anyone has read the result. Usage-based reviews are available to Essentials, Team, Advanced and Enterprise organizations, and the continuation mode has three settings: Automatic continues and bills, On demand pauses and asks a seated developer to authorize each review, and Off stops reviews until the allowance refills.
 
@@ -55,7 +55,7 @@ The file cap sounds like the constraint to design around. On a normal day it is 
 
 | Reviewer | Reviews per developer | Files per review | What happens at the limit |
 | --- | --- | --- | --- |
-| CodeRabbit Free | 1 per hour, rolling | 3 | Review skipped; PR summarization remains |
+| CodeRabbit Free | 1 PR summary per hour, rolling | 150 | Summaries only on the pull request; code reviews run in VS Code and the CLI |
 | CodeRabbit Essentials | 5 per hour, falling to 1 at 60+ reviews in 7 days | 150 | Skipped, with a usage-priced review offered up to 300 files |
 | CodeRabbit Team | 8 per hour, falling to 1 at 70+ reviews in 7 days | 300 | Skipped, with a usage-priced review offered up to 300 files |
 | CodeRabbit Advanced and Enterprise | 10 and 12 per hour, falling to 1 at 80+ reviews in 7 days | 300 | Skipped, with a usage-priced review offered up to 300 files; above 300 files unsupported |

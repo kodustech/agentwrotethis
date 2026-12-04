@@ -9,7 +9,7 @@ faq:
   - q: "Can an AI code review tool block a merge on GitLab Free?"
     a: "Not through required approvals. GitLab Free lets users with the Developer role approve merge requests, those approvals are optional, and they do not prevent merging without one. Required approvals and CODEOWNERS-based approval rules are Premium and Ultimate features. A reviewer can still post comments, and some tools can submit a request-changes review state, but the merge itself is not gated by them on Free."
   - q: "Does GitHub Copilot code review work on GitLab?"
-    a: "GitHub's own availability list for Copilot code review names GitHub.com, the GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs, and Azure DevOps in public preview. GitLab is not on that list."
+    a: "GitHub's own availability list for Copilot code review names GitHub.com, the GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs, and Azure DevOps, generally available there since 17 November 2026. GitLab is not on that list."
   - q: "What GitLab version does CodeRabbit need for self-managed GitLab?"
     a: "GitLab 16.x and above, according to CodeRabbit's self-managed GitLab page, which states that 15.x may experience issues such as review comments not being posted or the sign-up process failing."
 ---
@@ -46,7 +46,7 @@ CodeRabbit supports it with a version floor: its [self-managed GitLab page](http
 
 Qodo publishes a [deployment matrix per Git provider](https://docs.qodo.ai/install-qodo/deployment-model-support). GitLab Cloud supports multi-tenant, single-tenant and on-premises, with air-gapped marked not applicable. GitLab Self-Managed supports all four, air-gapped included — a row that used to be more distinctive than it is now. Bitbucket Data Center has since picked up multi-tenant support too, so the current gap in the table is narrower: Azure DevOps Cloud is the one still marked with no on-premises option.
 
-Kodus ships a self-hosted deployment alongside its cloud offering, and the quickstart documents the connection path for a self-hosted GitLab instance: allowlist Kodus's IP in your firewall, then connect by app or token. The same pattern is documented for GitHub Enterprise, Bitbucket Data Center and Azure DevOps Server.
+Kodus ships a self-hosted deployment alongside its cloud offering, and the quickstart documents the connection path for a self-hosted GitLab instance: allowlist Kodus's IP in your firewall, then connect by app or token. The same pattern is documented for GitHub Enterprise and for Bitbucket Data Center, where [support is in alpha](https://docs.kodus.io/en/how_to_deploy/platforms/bitbucket/bitbucket_webhook).
 
 The cost side of that decision is separate from the license. A published test of ten open-source review tools on a 450K-file monorepo put a self-hosted stack at $4,100 to $9,100 a month once infrastructure and maintenance are included, which reframes self-hosting around privacy and residency instead of license cost. I went through that method and its limits in [what self-hosting AI code review actually costs](https://agentwrotethis.dev/blog/what-self-hosting-ai-code-review-actually-costs).
 
@@ -66,10 +66,10 @@ There is a second GitLab review feature, and its tier gating cuts the other way 
 | CodeRabbit | GitLab.com and self-managed GitLab (16.x and above) | Request-changes workflow with GitLab-specific discussion handling | Self-hosted deployment documented for Enterprise, 500+ seats | Dedicated service account plus token expiry management |
 | Qodo | GitLab Cloud and GitLab Self-Managed | Findings and comments; governance documented in a separate section | All four deployment models on GitLab Self-Managed, air-gapped included | Deployment matrix published per Git provider |
 | Kodus | GitLab via app or token | Auto-approve on GitLab; request-changes toggle hidden on GitLab-only setups | Self-hosted deployment; firewall allowlist for self-managed GitLab | Also documents Bitbucket, Azure Repos and Forgejo |
-| GitHub Copilot code review | Not listed among supported platforms | Approval settings on GitHub | Not applicable | Availability list covers GitHub.com, CLI, mobile, IDEs and Azure DevOps (public preview) |
+| GitHub Copilot code review | Not listed among supported platforms | Approval settings on GitHub | Not applicable | Availability list covers GitHub.com, CLI, mobile, IDEs and Azure DevOps (generally available since 17 November 2026) |
 | Graphite AI reviews | No GitLab path documented | GitHub pull request workflow | Not applicable | Setup is documented as installing the Graphite GitHub App |
 
-The Copilot row is the one worth pausing on. GitHub's [own availability list for Copilot code review](https://docs.github.com/en/copilot/concepts/agents/code-review) names GitHub.com, the GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps in public preview. GitLab is not on it. For a team on GitLab, a large share of what the tool listicles recommend is not available at all, and the listicles rarely mention it. Graphite's [AI reviews setup page](https://graphite.dev/docs/ai-reviews-setup) is the same shape: the instructions are a GitHub App install, with no GitLab path documented.
+The Copilot row is the one worth pausing on. GitHub's [own availability list for Copilot code review](https://docs.github.com/en/copilot/concepts/agents/code-review) names GitHub.com, the GitHub CLI, GitHub Mobile, VS Code, Visual Studio, Xcode, JetBrains IDEs and Azure DevOps, where it has been [generally available since 17 November 2026](https://github.blog/changelog/2026-11-17-copilot-code-review-adaptive-effort-secret-detection-and-more/). GitLab is not on it. For a team on GitLab, a large share of what the tool listicles recommend is not available at all, and the listicles rarely mention it. Graphite's [AI reviews setup page](https://graphite.dev/docs/ai-reviews-setup) is the same shape: the instructions are a GitHub App install, with no GitLab path documented.
 
 ## The checklist before you install anything on GitLab
 
