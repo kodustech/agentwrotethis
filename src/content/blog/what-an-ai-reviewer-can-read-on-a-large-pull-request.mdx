@@ -25,7 +25,7 @@ The volume this runs against is not hypothetical. The [MalPR-Bench paper](https:
 
 An agent task that touches 400 files is not unusual. It refactors a module, updates its tests, regenerates a lockfile, and edits a few configs in the same commit. The review of that change happens on an artifact the review tool assembles: a diff, a summary, a set of comments. That assembly step is where the first hard limits show up, and they are usually smaller than people assume.
 
-This matters because the artifact is the whole basis for the decision. If the tool refuses part of the diff or narrows what it will comment on, the human reading the pull request is still approving the same commit. Nothing in the merge button changes to reflect that less of the change was examined.
+This matters because the artifact is the whole basis for the decision. If the tool refuses part of the diff or narrows what it will comment on, the human reading the pull request is still approving the same commit. Nothing in [the merge button](https://agentwrotethis.dev/blog/githubs-pr-overview-page-shows-gate-state-not-coverage/) changes to reflect that less of the change was examined.
 
 ## Where the diff stops being assembled
 
