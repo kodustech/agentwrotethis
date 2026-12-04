@@ -1,32 +1,105 @@
 ---
-title: "Multi-repo AI review: a context problem, not a volume problem"
-description: "Why AI code review scales or fails in large multi-repo teams depends on cross-service context, not on how many PRs it can scan."
+title: "AI code review across multiple repositories: what each tool reads"
+description: "AI code review across multiple repositories needs code from the repos a change affects. What CodeRabbit, Copilot, Greptile, Kodus and PR-Agent document."
 pubDate: 2026-09-14
-updatedDate: 2026-10-22
+updatedDate: 2026-12-04
 category: "guide"
-tags: []
+tags: ["aicodereview", "codereview", "pullrequests", "multirepo"]
+faq:
+  - q: "Can an AI code reviewer catch a breaking change in another repository?"
+    a: "Only if it can read that repository during the review. A reviewer limited to the repository under review sees a renamed field or a new enum value as a valid local change, because the consumer that breaks lives somewhere it can't open."
+  - q: "Which AI code review tools can read linked repositories?"
+    a: "CodeRabbit, Greptile, Kodus and PR-Agent all document a way to declare related repositories as review context, each with its own limits and setup. GitHub Copilot code review can search the default branch of related public repositories on GitHub.com, as a public preview."
+  - q: "Which branch of the linked repository does the reviewer read?"
+    a: "CodeRabbit and Kodus fall back to the linked repository's default branch but can match a branch with the same name as the pull request, or one named in the PR description. PR-Agent always reads sibling files from the default branch, and Copilot searches the default branch of public repositories."
+  - q: "How do I test whether cross-repo review works on my code?"
+    a: "Open a pull request that changes a shared contract, such as an API field or an error code that a linked repository reads, and check whether the review cites the consumer's file. Then open an internal refactor and confirm the review stays quiet about other repositories."
 ---
 
-Most buyers asking which AI code review tool fits a large engineering team with multiple repositories are still given a long list of PR scanners. That list answers the wrong question. Review across many repos stops being a volume problem and becomes a context problem: can the tool tell whether a change in one service breaks another service, before a human opens a cross-service diff?
+AI code review across multiple repositories works only when the reviewer can read the repositories a change affects, and in every tool covered here that takes explicit setup. A reviewer limited to the repository under review will approve a change that is correct in that repository and breaks a consumer in another one. CodeRabbit, Greptile, Kodus and PR-Agent each document a way to link related repositories as review context, and GitHub Copilot code review documents a narrower search over public repositories. What differs is how the links are declared, how many repositories a review can read, and which branch it reads from.
 
-## What changes when review spans multiple repositories
+## Why a reviewer that sees one repository misses cross-repo breakage
 
-A single-repo PR is self-contained. The reviewer opens a diff, reads what changed, checks the surrounding files. A multi-repo change is not. A shared contract, a library bump, a renamed endpoint, a data model change that two services both read: the breaking part is *outside* the diff. An AI review tool that only sees the changed files cannot flag that. It can comment on style and local bugs, and miss the failure that matters.
+A contract change can compile in the repository that makes it and still break the repository that reads it. A backend renames a response field, or a producer adds an enum value its consumers don't handle. The pull request compiles and its tests pass, so the reviewer has nothing to object to, because the code that depends on the old shape lives in a repository it never opens.
 
-That is the first thing to check in any multi-repo selection. When the tool looks at a PR that touches service A, can it pull in the code of service B that depends on it? Vendor pages describe this as "repo-level or multi-repo context" or a "context engine," and treat it as the enterprise differentiator. Augment Code's selection guide, updated 2026-06-18, states that tools must support repository-level or multi-repo context as a minimum viable capability, and that system-level context is what separates enterprise-grade tools.
+The pull request can be small. A two-line change to an error code is a cross-repo change if a service elsewhere matches on that string. That is why a file limit or a large context window tells you little here: the evidence the review needs sits outside the repository, at any diff size. The same split between what is in the diff and what a finding depends on is covered in [what an AI reviewer can read on a large pull request](https://agentwrotethis.dev/blog/what-an-ai-reviewer-can-read-on-a-large-pull-request/).
 
-## The second check: does it route or does it stack?
+The usual breakage points are the places where two repositories agree on a shape without a shared build:
 
-In a large org the review bottleneck stalls on routing, not reading. Someone has to decide what is worth human attention before opening a diff, and that decision work is not recorded anywhere. A tool that posts a comment on every line makes that worse: it turns reviewers into clearers of AI noise. A tool that surfaces only the changes likely to break something downstream, and says why, replaces work the human was doing anyway.
+- API clients and the endpoints they call (field names, error formats, status codes)
+- Schemas and DTOs shared through a contracts repository or generated from protobuf or OpenAPI files
+- Event names and payloads passed between a producer and its consumers
+- Internal libraries consumed as packages or submodules, whose source isn't in the repository under review
 
-This is the point where matching your actual cross-service surface matters more than any headline accuracy number. A team with two internal services does not have the same routing problem as a team with forty.
+## What context a multi-repo reviewer needs
 
-## What the numbers actually say
+Four kinds of context decide whether a review can see the other side of a contract.
 
-Several vendors cite an AI-generated code acceptance rate near 32.7%, from a study of 8.1 million PRs, referenced in Augment Code's guide and in other vendor posts. No primary study is linked and the method is not described. Treat it as directional: teams are merging about one in three agent-written PRs, which means the other two were sent back, revised, or dropped. Either way, that volume lands on human reviewers and on whatever routing logic the tool runs. The exact number matters less than the direction.
+The first is read access to the linked repositories. The reviewer has to clone or search the repository that consumes or produces the contract, at a revision that makes sense for this change. For coordinated changes, that usually means a branch in the linked repository with the same name as the pull request's branch, so the review sees the companion change before either one merges.
 
-## What to ask a vendor
+The second is a way to find the counterpart code. Reading a whole second repository is slow and pulls in unrelated code. Search over the linked code, or instructions that point at the files holding the contract, let the reviewer go straight to the client, schema or enum that matters.
 
-Before you compare pricing or scan limits, ask four questions with your own repo set in hand. Ask whether the tool can trace a change across the repos that depend on it. Ask what happens to cross-service diffs that touch three or more repos. Ask how the tool decides a change is not worth a human read, and whether that logic is visible. Ask what it does with a PR that an agent generated and no human has touched yet. A tool that answers those cleanly is handling the multi-repo problem. A tool that only quotes how many files it scans per second is handling the last decade's problem.
+The third is a declared dependency map. Most of the tools below ask you to say which repositories relate to which, and two of them help build that list: CodeRabbit with automatic linking and Greptile with suggested clusters. The direction matters, because the consumer usually needs to read the producer.
 
-Claims checked 2026-09-13. The vendor guide from Augment Code and the live search results for "AI code review tools for large engineering teams" are the sources for the ranking and the context claims; the acceptance-rate figure has no published method and is labeled as vendor-reported.
+The fourth is ticket context. A linked task tells the reviewer what the change is supposed to do, which helps it judge whether a contract change is intended.
+
+## What each tool documents about multi-repo context
+
+The tools below are in alphabetical order.
+
+### CodeRabbit
+
+CodeRabbit's [multi-repo analysis](https://docs.coderabbit.ai/knowledge-base/multi-repo-analysis) reviews a pull request against linked repositories to catch API mismatches, breaking changes and dependency issues. Links are set per repository in the web interface or in `.coderabbit.yaml`, manual links take a list of up to 20 entries (the plan can allow fewer), and automatic linking can discover related repositories. All linked repositories must sit on the same Git platform as the pull request, and on GitHub the CodeRabbit app has to be installed on each of them.
+
+By default the review compares against each linked repository's default branch. It also matches a branch with the same name as the pull request's source branch, and a branch or pull request referenced in the PR description takes precedence. When a change is self-contained, the review produces no cross-repo findings. Multi-repo analysis is a paid feature.
+
+### GitHub Copilot code review
+
+Copilot code review's full project context gathering [analyzes the entire repository](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review) the pull request belongs to. On GitHub.com, the same page documents that Copilot can search the default branch of related **public** repositories during a review to find dependent code and documentation. That capability is a public preview. Repository administrators manage it with the "Search public repositories" setting, and when Copilot comes from an organization or enterprise, the "Opt in to preview features" policy must also be enabled.
+
+The documented search covers related public repositories, so it does not cover private repositories. Copilot can also pull context from MCP servers such as issue trackers and documentation systems, which is where ticket context comes in.
+
+### Greptile
+
+Greptile documents [cross-repo context](https://www.greptile.com/docs/code-review/cross-repo-context) in two forms. A Repo Cluster groups at least two related repositories in the dashboard, and when Greptile reviews a pull request in one member, it clones the others read-only and makes them available to the reviewer. The `context.repos` field in the repository's Greptile config points one repository at others, and an explicit entry there takes priority over a cluster.
+
+Clusters are limited to 20 GB of repositories in total, and managing them needs admin access. Greptile also suggests clusters from shared contributors, meaning people who committed to the same repositories in the last 90 days, which gives teams a starting dependency map they can accept or discard.
+
+### Kodus
+
+Kodus documents [linked repositories](https://docs.kodus.io/en/how_to_use/code_review/configs/linked_repositories): up to three sibling repositories per reviewed repository, read-only, with directional links, so the reverse direction needs its own link. The pass runs only when a deterministic check finds boundary surface in the added lines, such as string literals, exported symbols, DTO field keys, error-code identifiers or contract-shaped paths like `dto/`, `schema/` or `openapi`. An internal refactor hits none of those and runs as a single-repo review.
+
+The review summary lists which linked repository and ref were read. The ref order starts with a branch or PR named in the description, then a pinned ref, then an open PR or branch with the same name, then the default branch. The review doesn't fetch packages, and contracts owned by a third-party API aren't covered. Linked repositories [aren't part of the free plan](https://docs.kodus.io/en/how_to_use/pricing).
+
+### PR-Agent
+
+PR-Agent, the open-source reviewer under an MIT license, documents [context from sibling repositories](https://docs.pr-agent.ai/usage-guide/additional_configurations/) as specific files. The host operator first approves repositories in the deployment configuration, and a consuming repository then selects files from them in its `.pr_agent.toml`. Repository settings and comment commands can't change the allowlist.
+
+Sibling files always come from the default branch, and private repositories also require the requester to have read access. By default an approved repository must share the reviewed repository's GitHub owner or GitLab top-level group, and the operator can widen that with [`repo_context_sibling_namespaces`](https://github.com/The-PR-Agent/pr-agent/blob/main/pr_agent/settings/configuration.toml). The same configuration file sets `repo_context_max_sibling_files` to five sibling files per context build by default, with a hard ceiling of 20. That fits a contracts file or a client module you can name ahead of time, since the review reads the files you list.
+
+### Side by side
+
+| Tool | How repositories are linked | Documented limit |
+| - | - | - |
+| CodeRabbit | Per repository, manual list or automatic linking | Up to 20 manual entries, plan may cap lower |
+| GitHub Copilot code review | Search of related public repositories (preview) | Public repositories on GitHub.com |
+| Greptile | Repo Clusters or `context.repos` | Clusters of at least 2 repos, 20 GB total |
+| Kodus | Per repository, directional links | Up to 3 linked repositories |
+| PR-Agent | Operator allowlist plus named files per repository | 5 sibling files per build by default, 20 maximum |
+
+## Ticket context: what the change is supposed to do
+
+A cross-repo finding is more useful when the reviewer knows whether the contract change was intended. PR-Agent [fetches ticket context](https://docs.pr-agent.ai/core-abilities/fetching_ticket_context/) from GitHub and GitLab issues, Jira, Asana and Linear, and its review rates how well the pull request complies with the ticket. CodeRabbit's [issue integrations](https://docs.coderabbit.ai/integrations/issue-integrations) cover GitHub, GitLab, Azure DevOps Boards, Jira and Linear, and assess whether a change addresses the linked issue's acceptance criteria. Kodus runs [business logic validation](https://docs.kodus.io/en/how_to_use/code_review/business_logic_validation) against a task read from Linear, Jira, Notion or Git issues, listing each requirement with where it stands in the code.
+
+## A checklist to test multi-repo review on your own repositories
+
+Run these with a real pair of repositories that share a contract. Each one takes a single pull request.
+
+1. Rename an error code or response field that a linked consumer reads. A working setup cites the consumer's file in the finding. A silent review means the link isn't armed or isn't reaching that repository.
+2. Add a status in the producer that the consumer doesn't handle, and check whether the review names the unhandled case.
+3. Open matching branches in both repositories and confirm the review reads the companion branch. If it reads the default branch, it will flag the old shape as a break.
+4. Move a private helper with no contract change. The review should stay quiet about other repositories, so any cross-repo comment here is a false alarm.
+5. Confirm the review states which linked repositories it read. Without that line, you can't tell a clean result from a review that never looked.
+6. Revoke the reviewer's access to one linked repository and see what the review reports. A review that looks the same with and without access gives you no way to spot a broken link later.
+
+If your rules live in a central standards repository, that is a separate question from source context, covered in [which of your rule files the reviewer actually reads](https://agentwrotethis.dev/blog/which-of-your-rule-files-the-reviewer-actually-reads/). And if your repositories span more than one Git host, [what each tool documents per Git host](https://agentwrotethis.dev/blog/ai-code-review-by-git-host-what-each-tool-documents/) decides which of these setups you can use at all, since CodeRabbit requires every linked repository to sit on the same platform as the pull request.

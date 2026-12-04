@@ -1,38 +1,105 @@
 ---
-title: "What self-hosting AI code review actually costs"
-description: "Augment Code's 450K-file monorepo test puts a number on self-hosting review tools: $4,100 to $9,100 a month once infrastructure and maintenance enter. Method and sources."
+title: "Self-hosting AI code review cost: a breakdown you can reproduce"
+description: "What self-hosting an AI code reviewer costs: server, model inference and engineering time, each priced from public price pages with the arithmetic shown."
 pubDate: 2026-09-17
-updatedDate: 2026-10-22
+updatedDate: 2026-12-04
 category: "explainer"
-tags: []
+tags: ["aicodereview", "codereview", "selfhosted", "pricing"]
+faq:
+  - q: "What hardware does a self-hosted AI code reviewer need?"
+    a: "PR-Agent can run as a GitHub Action on a standard ubuntu-latest runner with no checkout of the pull request, so it needs no server of its own. Kodus runs as a Docker Compose stack and recommends 2 or more CPU cores, 8 GB of RAM (16 GB for its local sandbox on large repos) and 60 GB of free storage."
+  - q: "Is the model API or the server the bigger cost?"
+    a: "With a hosted model API, inference usually outweighs the server. In the worked example here, 1,000 review runs a month on Claude Sonnet 5 come to $280, against about $12 of GitHub Actions minutes for PR-Agent or a $48-a-month virtual machine for Kodus."
+  - q: "When does running the model on your own GPU pay off?"
+    a: "A GPU costs the same whether it reviews ten pull requests or ten thousand, so it only pays off at high volume, and only if one card keeps up with your review load and fits the model and context you need. One always-on H100 PCIe at $3.79 an hour is $2,766.70 a month, roughly ten times the API bill in this post's example, so at that volume the reason to run a GPU is keeping code inside the network."
+  - q: "Is everything in a free self-hosted install free to use?"
+    a: "PR-Agent's repository is under a single MIT license, so the license adds no cost. Kodus is dual-licensed, and a self-hosted Kodus instance without a license key has the same limits as its free cloud plan, which excludes SAML SSO and activity logs until a license key from Kodus is activated."
 ---
 
-The "best self-hosted AI code review tool" question gets searched constantly, and almost everything that ranks is a vendor listicle with no method. One source actually ran a test and published costs. Augment Code put ten open-source review tools against a 450K-file Python, TypeScript, Java and Go monorepo and documented what happened, published 2026-01-16 and updated 2026-08-17.
+Self-hosting an open-source AI code reviewer costs three things: compute to run the reviewer service, model inference, and engineering time to keep it running. When the model is a hosted API, the server is the smallest line and the token bill grows with pull request volume. When the model also runs on your own hardware, the GPU becomes the largest line by a wide margin, and it costs the same at any volume.
 
-## The number worth stealing
+The prices below come from public price pages. The volumes, token counts and hours are assumptions, labeled as such, so you can replace them with your own.
 
-The number worth stealing from it is the cost of self-hosting. The license is free. Everything around it is not. Augment's estimate puts a self-hosted stack at $4,100 to $9,100 a month at any team size, from published GPU rates combined with 0.25 to 0.5 FTE of maintenance at the US Bureau of Labor Statistics mean developer wage. Compare that to $24 to $30 per developer per month for a commercial per-seat reviewer.
+## Running the reviewer service costs a few CI minutes or one small VM
 
-## Why that range reframes the decision
+The reviewer service itself is light, because the expensive work happens in the model. How light depends on the deployment shape each project documents.
 
-That range matters because it reframes the decision. Self-hosting stops being the cheap option. It is the privacy and residency option. You pay more per month, in a different shape: a capital and staffing cost instead of a subscription line item. A team that self-hosts for cost reasons is making the choice on the wrong number.
+PR-Agent can run as a [GitHub Action on a standard `ubuntu-latest` runner](https://github.com/the-pr-agent/pr-agent/blob/main/docs/docs/installation/github.md), and it reads pull request data from the GitHub API with no local checkout of the code. The same page documents two other shapes, a GitHub App backed by a webhook server you run from Docker and an AWS Lambda function. On the Action path there's no server at all, so the compute cost is runner minutes.
 
-The $24 to $30 floor still holds for a base paid tier (CodeRabbit's Essentials plan is $24/dev/mo billed annually, $30 month-to-month), but it is no longer the ceiling across vendors. CodeRabbit's higher Pro Plus tier and Qodo Merge's Teams plan now list closer to $38 to $60 per developer per month, so treat $24-30 as a starting price to check against, not a cap.
+GitHub bills a [standard Linux 2-core runner at $0.006 per minute](https://docs.github.com/en/billing/reference/actions-runner-pricing), rounded up per job. Standard runners are [free in public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions), and private repositories on GitHub Free get $12 of included Actions usage a month. Assuming 1,000 review runs a month at 2 minutes each, that's 2,000 minutes, or $12, which the included usage on a private repository covers.
 
-## What the test rules out
+Kodus runs as a [Docker Compose stack](https://docs.kodus.io/en/how_to_deploy/deploy_kodus/generic_vm) with an API, a review worker, a webhook receiver, the web app, PostgreSQL, MongoDB and RabbitMQ. Its recommended hardware is 2 or more CPU cores (4 or more for repos above roughly 100,000 lines), 8 GB of RAM (16 GB when the local sandbox runs on large repos) and 60 GB of free storage, which grows with repo count because Postgres holds the [AST graph cache](https://docs.kodus.io/en/how_to_deploy/deploy_kodus/sandbox). The stack also needs an HTTPS webhook URL your Git provider can reach.
 
-The rest of the test is worth a read for what it rules out. None of the ten tools detected cross-service breaking changes across the four languages. Every one of them operates at file level. SonarQube Community Build was the strongest, with near-zero false positives over 21 languages, and Semgrep came second on custom rules. But neither is an architecture reviewer. That ceiling is where commercial platforms claim to pick up.
+On DigitalOcean, a [Basic droplet with 4 vCPUs, 8 GiB of RAM and 160 GiB of SSD costs $48 a month](https://www.digitalocean.com/pricing/droplets), and the 8 vCPU, 16 GiB size costs $96 a month. Kodus also supports a remote E2B sandbox for very large repos, a third-party service [billed per second of usage](https://e2b.dev/pricing) on top of the VM.
 
-## The enterprise controls gated behind a commercial license
+The same droplet class works for PR-Agent's GitHub App shape, which runs as a [Docker image you build and host](https://github.com/the-pr-agent/pr-agent/blob/main/docs/docs/installation/github.md) to receive webhooks. Size that server from the memory you measure under real webhook traffic.
 
-Two concrete findings on the enterprise controls buyers care about. Augment reports that most free builds gate the controls that matter behind a commercial key: audit logging on SonarQube Community is gated at Enterprise Edition, and a commercial license is required for single sign-on, RBAC and audit logs in the tools tested, Kodus included — re-checked against Kodus's own current pricing page, where Community and Teams still omit SSO, RBAC and audit logs, and only the custom Enterprise tier lists them. And there is a correction worth making on local inference: Augment's article describes PR-Agent's configuration issue [#2098](https://github.com/qodo-ai/pr-agent/issues/2098) as a silent fallback to hosted models, but the thread itself shows an explicit `Failed to generate prediction with any model` error, not a silent one, triggered by an incomplete local-model config, and it was closed as resolved on 2026-08-06, before Augment's own 2026-08-17 update went out describing it as still open. Tabby self-hosted as documented.
+## Model inference is the line that grows with pull requests
 
-## The caveat, and what to do with it
+Both reviewers run on a model key you supply. [PR-Agent's README](https://github.com/the-pr-agent/pr-agent) lists OpenAI, Anthropic, Google and any model reachable through LiteLLM, and Kodus documents [bring-your-own-key](https://docs.kodus.io/en/how_to_use/byok) on every plan, with the provider billing you directly for tokens. So the inference line is your provider's per-token price times your token volume.
 
-One caution on the numbers. The $4,100 bottom of Augment's range assumes modest GPU use. A team running large models on every PR, or needing high throughput on many repos, should expect the high end. The method behind the range is published, and the hourly components are itemized, but the assembly is an estimate, not a bill from a real deployment.
+Here is the arithmetic for one model. Anthropic prices [Claude Sonnet 5 at $2 per million input tokens and $10 per million output tokens](https://platform.claude.com/docs/en/about-claude/pricing). The volumes are an assumption you should replace: 1,000 review runs a month, each sending 100,000 input tokens and returning 8,000 output tokens.
 
-The decision to self-host is a model-placement decision first, and a price check second. Anyone comparing self-hosted and hosted review tools should run their own numbers with their own GPU sizing and their own maintenance time, because the published per-seat figures for hosted tools are stable and the monthly cost of self-hosting is the one teams most often forget to include.
+```text
+Input per run:   100,000 tokens x $2  / 1,000,000 = $0.20
+Output per run:    8,000 tokens x $10 / 1,000,000 = $0.08
+Cost per run:                                       $0.28
+Monthly:         1,000 runs x $0.28               = $280
+```
 
-Source: Augment Code, 10 Open Source AI Code Review Tools Tested on a 450K-File Monorepo, https://www.augmentcode.com/tools/open-source-ai-code-review-tools-worth-trying
+Input dominates that total, and input is the number most likely to be off. A reviewer that pulls extra files into context to check a call site sends more input per run, and at 300,000 input tokens the same month costs $680. Two details on the same pricing page move the result. Cache reads on Sonnet 5 bill at 0.1x the base input price, so a reviewer that reuses a stable prompt prefix pays less for it. And Anthropic's Claude 4.7 and later models use a tokenizer that produces about 30% more tokens for the same text, so a token count measured on one model doesn't carry over to another.
 
-Claims re-checked 2026-10-22.
+Review runs can also outnumber pull requests, since a reviewer configured to review every push runs again on each one. How each hosted tool meters those events is covered in [the review throughput ceiling that pricing pages leave out](https://agentwrotethis.dev/blog/the-review-throughput-ceiling-that-pricing-pages-leave-out/), and the same events drive your token bill when you self-host.
+
+## Self-hosting the model trades tokens for GPU hours
+
+Both projects can point at a model you serve yourself. PR-Agent's GitHub install guide shows a [local Ollama configuration](https://github.com/the-pr-agent/pr-agent/blob/main/docs/docs/installation/github.md) using `qwen3.8:27b` with a 32,768-token context, and Kodus accepts any [OpenAI-compatible endpoint](https://docs.kodus.io/en/how_to_deploy/deploy_kodus/generic_vm) as its provider. That keeps the diff inside your network, which is the usual reason to do it.
+
+Lambda lists a [single NVIDIA H100 PCIe with 80 GB of VRAM at $3.79 per GPU-hour, and a single A10 with 24 GB at $1.29](https://lambda.com/pricing), plus tax. Which card fits depends on the model's weights and the context length you configure, so size it from the model card of the model you pick.
+
+```text
+H100 PCIe, always on:   730 h x $3.79 = $2,766.70 / month
+A10, always on:         730 h x $1.29 =   $941.70 / month
+H100 PCIe, 22 days x 10 h (assumption):
+                        220 h x $3.79 =   $833.80 / month
+```
+
+The business-hours line only works if pull requests opened outside that window can wait for a review. The GPU bill is also flat, so it only undercuts the API past a certain volume, and this example can't tell you where. The 100,000-token runs priced earlier wouldn't fit the 32,768-token Ollama context in PR-Agent's example, and how many review runs one card handles depends on the model, the context length and the serving stack. Measure both on your own model before treating a GPU as a saving. At the volumes in this example, the always-on H100 costs about ten times the API bill, so running your own model is a decision about where code goes.
+
+## Engineering time is the number to replace with your own
+
+Someone has to apply upgrades, rotate keys, renew the webhook certificate, back up the databases and change the model when a better one ships. For PR-Agent as an Action, an upgrade means changing the [release pinned in the workflow](https://github.com/the-pr-agent/pr-agent/blob/main/docs/docs/installation/github.md), and its GitHub App shape adds a server to patch. For Kodus on Docker Compose, a model change means you [rerun the installer and the doctor script](https://docs.kodus.io/en/how_to_deploy/deploy_kodus/generic_vm), and the stack adds two databases to back up. A GPU-served model adds its own serving stack to that list.
+
+The hours below are placeholders for you to replace. The rate is the [US median pay for software developers, QA analysts and testers, $64.44 an hour in May 2025](https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm), which is wage only and leaves out benefits and overhead.
+
+```text
+API-backed reviewer, 4 h/month (assumption):   4 x $64.44 =   $257.76
+Self-served model, 16 h/month (assumption):   16 x $64.44 = $1,031.04
+```
+
+## What the example adds up to
+
+With every assumption above left in place, the deployment shape moves the total by tens of dollars and the model choice moves it by thousands. PR-Agent's compute is the GitHub Actions estimate and Kodus's is the 4 vCPU, 8 GiB droplet. The self-served columns price GPU hours, so the token assumption doesn't apply to them.
+
+| Line | PR-Agent, API model | Kodus, API model | PR-Agent, self-served model | Kodus, self-served model |
+| --- | --- | --- | --- | --- |
+| Reviewer compute | $12 | $48 | $12 | $48 |
+| Inference | $280 | $280 | $2,766.70 | $2,766.70 |
+| Engineering time (assumed) | $257.76 | $257.76 | $1,031.04 | $1,031.04 |
+| Monthly total | $549.76 | $585.76 | $3,809.74 | $3,845.74 |
+
+In both API columns, the assumed $257.76 of engineering time is close to the $280 inference bill.
+
+## What each project's license leaves free on your own hardware
+
+PR-Agent's repository carries a single, plain [MIT license](https://github.com/the-pr-agent/pr-agent/blob/main/LICENSE), so the license adds no line to the table. Kodus is [dual-licensed](https://github.com/kodustech/kodus-ai/blob/main/license.md), AGPL-3.0 with a separate license for its Enterprise Code. A [self-hosted Kodus instance without a license key](https://docs.kodus.io/en/how_to_use/pricing) has the same limits as Kodus's free cloud plan: up to 10 active Kody Rules, up to 3 plugins at a time, and no custom agents, SAML SSO or activity logs. Those turn on when a license key bought from Kodus is activated on the instance, so a team that needs SSO and an audit trail should add a license line to the table above.
+
+Which parts of each project are open, and under which license, is covered in [open source AI code review: which part is actually open](https://agentwrotethis.dev/blog/open-source-ai-code-review-which-part-is-actually-open/), and what hosted free tiers include is in [what the free tier actually covers](https://agentwrotethis.dev/blog/free-ai-code-review-what-the-free-tier-actually-covers/).
+
+## How to estimate your own number
+
+1. Count review runs for one month. Depending on configuration, a push, a re-requested review or a reopened pull request can each trigger a run, so the count can be higher than the number of pull requests.
+2. Run the reviewer on 20 real pull requests and read the input and output token counts from your provider's usage data. Use the model you plan to run, because tokenizers differ.
+3. Multiply runs by tokens by the per-million price on the provider's pricing page, read on the day. If you plan to serve the model yourself, price the GPU hours you'll keep it running.
+4. Size the host from the reviewer's documented hardware requirements and price it on your cloud's price page.
+5. Replace the engineering hours with what your team actually logs for a comparable internal service.
