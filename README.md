@@ -8,7 +8,7 @@ Part of a small network of sites run by the same team, each with its own editori
 
 ## Stack
 
-[Astro 5](https://astro.build) with Tailwind, deployed on Vercel. Pages are prerendered to static HTML on the CDN; only `/api/*` runs on demand as a serverless function.
+[Astro 5](https://astro.build) with Tailwind, deployed on Cloudflare Pages. Pages are prerendered to static HTML on the CDN; only `/api/*` runs on demand as a Pages Function.
 
 Built from the same codebase as aicodereview.io. Everything that makes this site *this* site lives in [`src/site.config.ts`](src/site.config.ts): domain, name, description, nav, analytics id and who maintains it. A new site in the network copies the repo and edits that one file.
 
